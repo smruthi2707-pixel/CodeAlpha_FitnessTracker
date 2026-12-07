@@ -24,6 +24,15 @@ from .forms import (
 from .utils import calculate_calories
 from .views import get_analytics_data
 
+from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import Profile
+from .forms import VerifiedPasswordResetForm
+from .tokens import email_verification_token
+
 
 # ========================================
 # FITPULSE AUTOMATED TESTS
@@ -484,4 +493,116 @@ class FitPulseTests(TestCase):
 
         self.assertEqual(
             response.context["total_water"], 500
+        )
+
+class EmailVerificationTests(TestCase):
+
+    def setUp(self):
+
+        self.password = 'FitPulseTest@2026'
+
+        self.user = User.objects.create_user(
+            username='verification_user',
+            email='verification@example.com',
+            password=self.password,
+        )
+
+        self.profile = Profile.objects.create(
+            user=self.user
+        )
+
+    def mark_verified(self):
+
+        self.profile.email_verified = True
+        self.profile.verified_email = self.user.email
+        self.profile.verification_pending = False
+        self.profile.save()
+
+    def test_unverified_username_login(self):
+
+        user = authenticate(
+            username=self.user.username,
+            password=self.password,
+        )
+
+        self.assertEqual(user, self.user)
+
+    def test_unverified_email_login_rejected(self):
+
+        user = authenticate(
+            username=self.user.email,
+            password=self.password,
+        )
+
+        self.assertIsNone(user)
+
+    def test_verified_email_login(self):
+
+        self.mark_verified()
+
+        user = authenticate(
+            username=self.user.email,
+            password=self.password,
+        )
+
+        self.assertEqual(user, self.user)
+
+    def test_inactive_account_login_rejected(self):
+
+        self.user.is_active = False
+        self.user.save()
+
+        user = authenticate(
+            username=self.user.username,
+            password=self.password,
+        )
+
+        self.assertIsNone(user)
+
+    def test_unverified_password_reset_rejected(self):
+
+        form = VerifiedPasswordResetForm()
+
+        users = list(
+            form.get_users(self.user.email)
+        )
+
+        self.assertEqual(users, [])
+
+    def test_verified_password_reset_allowed(self):
+
+        self.mark_verified()
+
+        form = VerifiedPasswordResetForm()
+
+        users = list(
+            form.get_users(self.user.email)
+        )
+
+        self.assertEqual(users, [self.user])
+
+    def test_verification_token_valid(self):
+
+        token = email_verification_token.make_token(
+            self.user
+        )
+
+        self.assertTrue(
+            email_verification_token.check_token(
+                self.user, token
+            )
+        )
+
+    def test_token_invalid_after_verification(self):
+
+        token = email_verification_token.make_token(
+            self.user
+        )
+
+        self.mark_verified()
+
+        self.assertFalse(
+            email_verification_token.check_token(
+                self.user, token
+            )
         )

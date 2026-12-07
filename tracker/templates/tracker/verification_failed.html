@@ -1,0 +1,32 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Verification Failed | FitPulse{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <p class="forgot-password">
+    <a href="{% url 'resend_verification' %}">
+        Resend Verification Email
+    </a>
+</p>
+
+        <h1>Invalid or Expired Link</h1>
+
+        <p>
+            Your verification link is invalid,
+            expired or has already been used.
+        </p>
+
+        <p>
+            If your account is already verified,
+            you can proceed to login.
+        </p>
+
+        <a href="{% url 'login' %}" class="btn btn-primary">
+            Back to Login
+        </a>
+
+    </div>
+</section>
+{% endblock %}

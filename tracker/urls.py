@@ -1,7 +1,7 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views
-
+from .forms import VerifiedPasswordResetForm
 urlpatterns = [
     path('', views.home, name='home'),
 
@@ -63,4 +63,60 @@ path('goals/<int:pk>/edit/', views.edit_goal, name='edit_goal'),
 path('goals/<int:pk>/delete/', views.delete_goal, name='delete_goal'),
 
 path('goals/<int:pk>/toggle/', views.toggle_goal, name='toggle_goal'),
+path(
+    'password-reset/',
+    auth_views.PasswordResetView.as_view(
+        template_name='tracker/password_reset.html',
+        email_template_name='tracker/password_reset_email.html',
+        subject_template_name='tracker/password_reset_subject.txt',
+        form_class=VerifiedPasswordResetForm,
+    ),
+    name='password_reset',
+),
+
+path(
+    'password-reset/done/',
+    auth_views.PasswordResetDoneView.as_view(
+        template_name='tracker/password_reset_done.html',
+    ),
+    name='password_reset_done',
+),
+
+path(
+    'password-reset/confirm/<uidb64>/<token>/',
+    auth_views.PasswordResetConfirmView.as_view(
+        template_name='tracker/password_reset_confirm.html',
+    ),
+    name='password_reset_confirm',
+),
+
+path(
+    'password-reset/complete/',
+    auth_views.PasswordResetCompleteView.as_view(
+        template_name='tracker/password_reset_complete.html',
+    ),
+    name='password_reset_complete',
+),
+path(
+    'verification-pending/',
+    views.verification_pending,
+    name='verification_pending',
+),
+
+path(
+    'verify-email/<uidb64>/<token>/',
+    views.verify_email,
+    name='verify_email',
+),
+path(
+    'resend-verification/',
+    views.resend_verification,
+    name='resend_verification',
+),
+
+path(
+    'verify-existing-account/',
+    views.verify_existing_account,
+    name='verify_existing_account',
+),
 ]

@@ -1,0 +1,72 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Resend Verification | FitPulse{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+
+        <h1>Resend Verification Email</h1>
+
+        {% if submitted %}
+
+            <p>
+                If your account is awaiting verification
+                and your credentials are correct,
+                a new verification email has been requested.
+            </p>
+
+            <p>Please check your inbox and spam folder.</p>
+
+        {% else %}
+
+            <p>
+                Enter your registered email address
+                and password to request another
+                verification link.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <p>
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autocomplete="email"
+                        required
+                    >
+                </p>
+
+                <p>
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </p>
+
+                <button type="submit" class="btn btn-primary">
+                    Resend Verification Email
+                </button>
+
+            </form>
+
+        {% endif %}
+
+        <p class="forgot-password">
+            <a href="{% url 'login' %}">
+                Back to Login
+            </a>
+        </p>
+
+    </div>
+</section>
+{% endblock %}

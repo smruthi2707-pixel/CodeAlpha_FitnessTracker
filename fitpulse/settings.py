@@ -100,9 +100,10 @@ if DATABASE_URL:
     DATABASES["default"] = dj_database_url.parse(
         DATABASE_URL,
         conn_max_age=0,
-        ssl_require=True,
+        ssl_require=True
     )
 
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -180,3 +181,24 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
     SECURE_HSTS_SECONDS = 3600
+
+AUTHENTICATION_BACKENDS = [
+    'tracker.backends.EmailOrUsernameBackend',
+]
+
+PASSWORD_RESET_TIMEOUT = 1800
+# Local email testing
+# Brevo email configuration
+
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
+BREVO_SENDER_EMAIL = os.getenv("BREVO_SENDER_EMAIL", "")
+BREVO_SENDER_NAME = os.getenv("BREVO_SENDER_NAME", "FitPulse")
+
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend"
+)
+
+DEFAULT_FROM_EMAIL = (
+    f"{BREVO_SENDER_NAME} <{BREVO_SENDER_EMAIL}>"
+)

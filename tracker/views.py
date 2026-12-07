@@ -5,6 +5,18 @@ from django.utils import timezone
 from django.db.models import Sum
 from django.views.decorators.http import require_POST
 from datetime import timedelta
+from django.contrib.auth import get_user_model
+from django.core.mail import send_mail
+from django.conf import settings
+from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import (
+    urlsafe_base64_encode,
+    urlsafe_base64_decode,
+)
+
+from .tokens import email_verification_token
 
 from .forms import (
     RegisterForm,
@@ -31,7 +43,44 @@ def home(request):
 def about(request):
     return render(request, 'tracker/about.html')
 
+def send_verification_email(request, user):
 
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+
+    token = email_verification_token.make_token(user)
+
+    verification_url = request.build_absolute_uri(
+        reverse(
+            'verify_email',
+            kwargs={
+                'uidb64': uid,
+                'token': token,
+            }
+        )
+    )
+
+    context = {
+        'user': user,
+        'verification_url': verification_url,
+    }
+
+    subject = render_to_string(
+        'tracker/email_verification_subject.txt',
+        context
+    ).strip()
+
+    message = render_to_string(
+        'tracker/email_verification.html',
+        context
+    )
+
+    return send_mail(
+        subject,
+        message,
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email],
+        fail_silently=False,
+    )
 def register(request):
 
     if request.method == 'POST':
@@ -41,17 +90,233 @@ def register(request):
         if form.is_valid():
 
             with transaction.atomic():
-                user = form.save()
-                Profile.objects.create(user=user)
 
-            return redirect('login')
+                user = form.save(commit=False)
+                user.is_active = False
+                user.save()
+
+                Profile.objects.create(
+    user=user,
+    email_verified=False,
+    verification_pending=True
+)
+
+
+            try:
+                sent = send_verification_email(request, user)
+
+                if sent != 1:
+                    return render(
+                        request,
+                        'tracker/verification_pending.html',
+                        {'email_failed': True}
+                    )
+
+            except Exception:
+                return render(
+                    request,
+                    'tracker/verification_pending.html',
+                    {'email_failed': True}
+                )
+
+            return redirect('verification_pending')
 
     else:
         form = RegisterForm()
 
-    return render(request, 'tracker/register.html', {
-        'form': form
-    })
+    return render(
+        request,
+        'tracker/register.html',
+        {'form': form}
+    )
+
+def verification_pending(request):
+
+    return render(
+        request,
+        'tracker/verification_pending.html'
+    )
+
+
+def verify_email(request, uidb64, token):
+
+    User = get_user_model()
+
+    try:
+        uid = force_str(
+            urlsafe_base64_decode(uidb64)
+        )
+
+        user = User.objects.get(pk=uid)
+        profile = Profile.objects.get(user=user)
+
+    except (
+        TypeError,
+        ValueError,
+        OverflowError,
+        User.DoesNotExist,
+        Profile.DoesNotExist,
+    ):
+        return render(
+            request,
+            'tracker/verification_failed.html'
+        )
+
+    already_verified = (
+        profile.email_verified
+        and profile.verified_email.lower() == user.email.lower()
+    )
+
+    eligible = (
+        user.is_active
+        or profile.verification_pending
+    )
+
+    if (
+        not user.email
+        or already_verified
+        or not eligible
+        or not email_verification_token.check_token(user, token)
+    ):
+        return render(
+            request,
+            'tracker/verification_failed.html'
+        )
+
+    if request.method == 'POST':
+
+        password = request.POST.get('password', '')
+
+        if not user.check_password(password):
+
+            return render(
+                request,
+                'tracker/verification_confirm.html',
+                {'error': 'Incorrect password. Please try again.'}
+            )
+
+        with transaction.atomic():
+
+            user.is_active = True
+            user.save(update_fields=['is_active'])
+
+            profile.email_verified = True
+            profile.verification_pending = False
+            profile.verified_email = user.email
+
+            profile.save(update_fields=[
+                'email_verified',
+                'verification_pending',
+                'verified_email',
+            ])
+
+        return render(
+            request,
+            'tracker/verification_success.html'
+        )
+
+    return render(
+        request,
+        'tracker/verification_confirm.html'
+    )
+def resend_verification(request):
+
+    if request.method == 'POST':
+
+        email = request.POST.get(
+            'email', ''
+        ).strip().lower()
+
+        password = request.POST.get('password', '')
+
+        User = get_user_model()
+
+        user = User.objects.filter(
+            email__iexact=email,
+            is_active=False,
+            profile__verification_pending=True,
+            profile__email_verified=False,
+        ).first()
+
+        if user is not None:
+
+            if user.check_password(password):
+
+                try:
+                    send_verification_email(request, user)
+
+                except Exception:
+                    pass
+
+        return render(
+            request,
+            'tracker/resend_verification.html',
+            {'submitted': True}
+        )
+
+    return render(
+        request,
+        'tracker/resend_verification.html'
+    )
+
+@login_required
+def verify_existing_account(request):
+
+    user = request.user
+
+    profile, created = Profile.objects.get_or_create(
+        user=user
+    )
+
+    if (
+        profile.email_verified
+        and profile.verified_email.lower() == user.email.lower()
+        and user.email
+    ):
+        return render(
+            request,
+            'tracker/verification_success.html'
+        )
+
+    if request.method == 'POST':
+
+        password = request.POST.get('password', '')
+
+        if not user.check_password(password):
+
+            return render(
+                request,
+                'tracker/verify_existing_account.html',
+                {'error': 'Incorrect password.'}
+            )
+
+        if not user.email:
+
+            return render(
+                request,
+                'tracker/verify_existing_account.html',
+                {'error': 'No email address is registered.'}
+            )
+
+        try:
+            sent = send_verification_email(request, user)
+
+            if sent == 1:
+                return redirect('verification_pending')
+
+        except Exception:
+            pass
+
+        return render(
+            request,
+            'tracker/verify_existing_account.html',
+            {'error': 'Unable to send email. Please try again.'}
+        )
+
+    return render(
+        request,
+        'tracker/verify_existing_account.html'
+    )
 
 def get_analytics_data(user):
 
@@ -258,7 +523,7 @@ def dashboard(request):
         'overdue_goals': overdue_goals,
         'goal_percentage': goal_percentage,
 
-        
+
         'analytics_data': analytics_data,
 
     })

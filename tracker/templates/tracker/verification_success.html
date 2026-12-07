@@ -1,0 +1,26 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Email Verified | FitPulse{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+
+        <h1>Email Verified!</h1>
+
+        <p>
+            Congratulations! Your FitPulse account
+            has been successfully activated.
+        </p>
+
+        <p>
+            You're ready to begin your fitness journey.
+        </p>
+
+        <a href="{% url 'login' %}" class="btn btn-primary">
+            Login Now
+        </a>
+
+    </div>
+</section>
+{% endblock %}

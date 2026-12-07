@@ -5,6 +5,7 @@ from decimal import Decimal
 
 
 class Profile(models.Model):
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE
@@ -21,9 +22,15 @@ class Profile(models.Model):
         validators=[MinValueValidator(1)]
     )
 
+    email_verified = models.BooleanField(default=False)
+
+    verification_pending = models.BooleanField(default=False)
+
+    verified_email = models.EmailField(blank=True, default='')
+
     def __str__(self):
         return self.user.username
-
+    
 class Workout(models.Model):
 
     WORKOUT_CHOICES = [

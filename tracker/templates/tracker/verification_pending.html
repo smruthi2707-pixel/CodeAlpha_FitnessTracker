@@ -1,0 +1,49 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Verify Your Email | FitPulse{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <p class="forgot-password">
+    <a href="{% url 'resend_verification' %}">
+        Resend Verification Email
+    </a>
+</p>
+
+        <h1>Verify Your Email</h1>
+
+        {% if email_failed %}
+
+            <p>
+                Your account has been created, but we
+                couldn't send the verification email.
+            </p>
+
+            <p>Please try requesting a new link later.</p>
+
+        {% else %}
+
+            <p>
+                We've requested a verification email
+                for your registered email address.
+            </p>
+
+            <p>
+                Open your inbox and follow the verification
+                link to activate your FitPulse account.
+            </p>
+
+            <p>
+                Please check your spam folder as well.
+            </p>
+
+        {% endif %}
+
+        <a href="{% url 'login' %}" class="btn btn-primary">
+            Back to Login
+        </a>
+
+    </div>
+</section>
+{% endblock %}

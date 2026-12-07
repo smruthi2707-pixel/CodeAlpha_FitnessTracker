@@ -1,0 +1,45 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Activate Account | FitPulse{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+
+        <h1>Activate Your Account</h1>
+
+        <p>
+            Enter the password you chose during
+            registration to verify your email
+            and activate your FitPulse account.
+        </p>
+
+        {% if error %}
+            <p style="color: #fca5a5;">
+                {{ error }}
+            </p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <p>
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                >
+            </p>
+
+            <button type="submit" class="btn btn-primary">
+                Verify Email
+            </button>
+        </form>
+
+    </div>
+</section>
+{% endblock %}

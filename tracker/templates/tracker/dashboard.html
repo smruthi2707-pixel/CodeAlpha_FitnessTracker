@@ -28,6 +28,25 @@
         </p>
 
     </section>
+    {% if not profile.email_verified or profile.verified_email|lower != request.user.email|lower %}
+
+<div class="email-verification-banner">
+
+    <h3>Verify Your Email Address</h3>
+
+    <p>
+        Verify your email to enable secure
+        password recovery for your FitPulse account.
+    </p>
+
+    <a href="{% url 'verify_existing_account' %}"
+       class="btn btn-primary">
+        Verify Email
+    </a>
+
+</div>
+
+{% endif %}
 
 
     <!-- QUICK ACTIONS -->

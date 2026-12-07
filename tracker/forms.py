@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.utils import timezone
-
+from django.contrib.auth.forms import AuthenticationForm
 from .models import (
     Workout,
     WaterIntake,
@@ -10,10 +10,11 @@ from .models import (
     WeightRecord,
     Goal
 )
+from django.contrib.auth.forms import PasswordResetForm
+from django.db.models import F
 
 
 class RegisterForm(UserCreationForm):
-
     email = forms.EmailField(required=True)
 
     class Meta:
@@ -25,6 +26,15 @@ class RegisterForm(UserCreationForm):
             'password2',
         ]
 
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip().lower()
+
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "An account with this email address already exists."
+            )
+
+        return email
 
 class WorkoutForm(forms.ModelForm):
 
@@ -237,3 +247,32 @@ class GoalForm(forms.ModelForm):
                 )
 
         return target_date
+
+class EmailOrUsernameLoginForm(AuthenticationForm):
+    username = forms.CharField(
+        label="Username or Email",
+        max_length=254,
+        widget=forms.TextInput(
+            attrs={
+                'autofocus': True,
+                'placeholder': 'Enter username or email',
+                'autocomplete': 'username',
+            }
+        ),
+    )
+
+class VerifiedPasswordResetForm(PasswordResetForm):
+
+    def get_users(self, email):
+
+        users = super().get_users(email)
+
+        for user in users:
+
+            if Profile.objects.filter(
+                user=user,
+                email_verified=True,
+                verified_email__iexact=email,
+            ).exists():
+
+                yield user

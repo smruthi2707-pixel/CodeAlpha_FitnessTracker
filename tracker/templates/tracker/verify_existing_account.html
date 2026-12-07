@@ -1,0 +1,55 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Verify Email | FitPulse{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+
+        <h1>Verify Your Email</h1>
+
+        <p>
+            Verify your registered email address to
+            enable secure password recovery.
+        </p>
+
+        <p>
+            Registered email: {{ request.user.email }}
+        </p>
+
+        {% if error %}
+            <p style="color: #fca5a5;">
+                {{ error }}
+            </p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <p>
+                <label for="password">Current Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                >
+            </p>
+
+            <button type="submit" class="btn btn-primary">
+                Send Verification Email
+            </button>
+
+        </form>
+
+        <p class="forgot-password">
+            <a href="{% url 'dashboard' %}">
+                Back to Dashboard
+            </a>
+        </p>
+
+    </div>
+</section>
+{% endblock %}
