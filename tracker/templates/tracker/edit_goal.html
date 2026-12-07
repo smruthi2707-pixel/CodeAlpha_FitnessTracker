@@ -1,0 +1,63 @@
+
+{% extends 'tracker/base.html' %}
+
+{% block title %}
+    Edit Goal | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="form-card tracking-form">
+
+    <div class="tracking-form-icon goal-icon">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M12 20h9"/>
+            <path d="M16 4l4 4L8 20H4v-4z"/>
+
+        </svg>
+
+    </div>
+
+    <h1>Edit Fitness Goal</h1>
+
+    <p class="auth-subtitle">
+        Adjust your milestones as your journey evolves.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="tracking-note goal-note">
+
+            Progress is not always linear.
+            You can adjust your goals and target dates
+            whenever your circumstances change.
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary btn-block">
+            Save Changes
+        </button>
+
+    </form>
+
+    <a href="{% url 'goal_list' %}"
+       class="back-home">
+        &larr; Cancel and Return to Goals
+    </a>
+
+</div>
+
+{% endblock %}

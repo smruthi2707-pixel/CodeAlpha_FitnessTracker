@@ -1,0 +1,57 @@
+
+{% extends 'tracker/base.html' %}
+
+{% block title %}
+    Log Water | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="form-card tracking-form">
+
+    <div class="tracking-form-icon water-icon">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             aria-hidden="true">
+
+            <path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z"/>
+
+        </svg>
+
+    </div>
+
+    <h1>Log Water Intake</h1>
+
+    <p class="auth-subtitle">
+        Every drop counts. Stay hydrated!
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="tracking-note water-note">
+            Your water intake will be added to your
+            hydration total for the selected date.
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary btn-block">
+            Save Water Intake
+        </button>
+
+    </form>
+
+    <a href="{% url 'dashboard' %}"
+       class="back-home">
+        &larr; Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

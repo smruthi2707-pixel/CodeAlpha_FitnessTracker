@@ -1,0 +1,65 @@
+
+{% extends 'tracker/base.html' %}
+
+{% block title %}
+    Log Workout | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="form-card tracking-form">
+
+    <div class="tracking-form-icon">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             aria-hidden="true">
+
+            <path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>
+
+        </svg>
+
+    </div>
+
+    <h1>Log a Workout</h1>
+
+    <p class="auth-subtitle">
+        Every workout counts. Keep moving forward.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="tracking-note">
+
+            Calories are automatically estimated
+            using your workout type, duration and
+            available weight records.
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary btn-block">
+
+            Save Workout
+
+        </button>
+
+    </form>
+
+    <a href="{% url 'dashboard' %}"
+       class="back-home">
+
+        &larr; Back to Dashboard
+
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,147 @@
+
+{% extends 'tracker/base.html' %}
+
+{% block title %}
+    Weight History | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="container tracking-page">
+
+    <div class="tracking-page-header">
+
+        <div>
+
+            <p class="dashboard-eyebrow">
+                WEIGHT TRACKER
+            </p>
+
+            <h1>Your Weight History</h1>
+
+            <p>
+                Monitor your measurements over time.
+            </p>
+
+        </div>
+
+        <a href="{% url 'add_weight' %}"
+           class="btn btn-primary">
+            + Log Weight
+        </a>
+
+    </div>
+
+    {% if weight_records %}
+
+        <div class="table-wrapper tracking-table weight-table">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Recorded Weight</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in weight_records %}
+
+                        <tr>
+
+                            <td>
+                                {{ record.date|date:"d M Y" }}
+                            </td>
+
+                            <td>
+
+                                <span class="weight-tag">
+                                    {{ record.weight|floatformat:2 }} kg
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <div class="table-actions">
+
+                                    <a href="{% url 'edit_weight' record.pk %}"
+                                       class="action-edit">
+                                        Edit
+                                    </a>
+
+                                    <a href="{% url 'delete_weight' record.pk %}"
+                                       class="action-delete">
+                                        Delete
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="tracking-caption">
+
+            View your starting weight, latest weight
+            and overall change on your dashboard.
+
+        </p>
+
+    {% else %}
+
+        <div class="card tracking-empty">
+
+            <div class="tracking-empty-icon weight-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     aria-hidden="true">
+
+                    <rect x="3" y="3"
+                          width="18" height="18"
+                          rx="4"/>
+
+                    <path d="M8 10a4 4 0 0 1 8 0M12 10l2-3"/>
+
+                </svg>
+
+            </div>
+
+            <h2>No weight records yet</h2>
+
+            <p>
+                Log your first measurement to begin
+                tracking your progress.
+            </p>
+
+            <a href="{% url 'add_weight' %}"
+               class="btn btn-primary">
+                Log Your First Weight
+            </a>
+
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}"
+       class="back-home">
+        &larr; Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

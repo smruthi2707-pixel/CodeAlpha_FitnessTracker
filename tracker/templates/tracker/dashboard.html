@@ -1,0 +1,860 @@
+
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block title %}
+    Dashboard | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="container dashboard">
+
+    <!-- WELCOME SECTION -->
+
+    <section class="dashboard-welcome">
+
+        <p class="dashboard-eyebrow">
+            YOUR PERSONAL FITNESS OVERVIEW
+        </p>
+
+        <h1>
+            Welcome back, {{ user.username }}!
+        </h1>
+
+        <p>
+            Every small step counts.
+            Keep moving forward.
+        </p>
+
+    </section>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <div class="dashboard-actions">
+
+        <a href="{% url 'add_workout' %}"
+           class="btn btn-primary">
+            + Log Workout
+        </a>
+
+        <a href="{% url 'add_water' %}"
+           class="btn btn-outline">
+            + Log Water
+        </a>
+
+        <a href="{% url 'add_weight' %}"
+           class="btn btn-outline">
+            + Log Weight
+        </a>
+
+        <a href="{% url 'add_goal' %}"
+           class="btn btn-outline">
+            + Add Goal
+        </a>
+
+    </div>
+
+
+    <!-- FITNESS OVERVIEW -->
+
+    <h2 class="dashboard-section-title">
+        Your Fitness Overview
+    </h2>
+
+    <div class="dashboard-stats">
+
+        <!-- TOTAL WORKOUTS -->
+
+        <article class="stat-card dashboard-stat">
+
+            <div class="dashboard-icon icon-green">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>
+
+                </svg>
+
+            </div>
+
+            <p class="stat-label">
+                Total Workouts
+            </p>
+
+            <h2 class="stat-value">
+                {{ total_workouts }}
+            </h2>
+
+            <a href="{% url 'workout_list' %}"
+               class="dashboard-link">
+                View workout history &rarr;
+            </a>
+
+        </article>
+
+
+        <!-- TOTAL DURATION -->
+
+        <article class="stat-card dashboard-stat">
+
+            <div class="dashboard-icon icon-blue">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 6v6l4 2"/>
+
+                </svg>
+
+            </div>
+
+            <p class="stat-label">
+                Total Workout Duration
+            </p>
+
+            <h2 class="stat-value">
+                {{ total_duration }}
+                <small>min</small>
+            </h2>
+
+            <p class="dashboard-muted">
+                All recorded workouts
+            </p>
+
+        </article>
+
+
+        <!-- ESTIMATED CALORIES -->
+
+        <article class="stat-card dashboard-stat">
+
+            <div class="dashboard-icon icon-orange">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M12 22c-5 0-8-3-8-7
+                    0-4 3-7 5-9 0 3 2 4 3 4
+                    2-3 2-6 2-8 4 4 6 8 6 13
+                    0 4-3 7-8 7z"/>
+
+                </svg>
+
+            </div>
+
+            <p class="stat-label">
+                Estimated Calories Burned
+            </p>
+
+            <h2 class="stat-value">
+
+                {% if total_calories is None %}
+
+                    N/A
+
+                {% else %}
+
+                    {{ total_calories|floatformat:2 }}
+                    <small>kcal</small>
+
+                {% endif %}
+
+            </h2>
+
+            <p class="dashboard-muted">
+                Based on available weight data
+            </p>
+
+        </article>
+
+
+        <!-- LATEST WEIGHT -->
+
+        <article class="stat-card dashboard-stat">
+
+            <div class="dashboard-icon icon-purple">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <rect x="3" y="3"
+                          width="18" height="18"
+                          rx="4"/>
+
+                    <path d="M8 10a4 4 0 0 1 8 0M12 10l2-3"/>
+
+                </svg>
+
+            </div>
+
+            <p class="stat-label">
+                Latest Recorded Weight
+            </p>
+
+            <h2 class="stat-value">
+
+                {% if latest_weight %}
+
+                    {{ latest_weight.weight|floatformat:2 }}
+                    <small>kg</small>
+
+                {% else %}
+
+                    N/A
+
+                {% endif %}
+
+            </h2>
+
+            <a href="{% url 'weight_list' %}"
+               class="dashboard-link">
+                View weight history &rarr;
+            </a>
+
+        </article>
+
+    </div>
+
+
+    <!-- DAILY HYDRATION -->
+
+    <section class="card dashboard-panel hydration-panel">
+
+        <div class="panel-heading">
+
+            <div class="panel-title">
+
+                <div class="dashboard-icon icon-blue">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         aria-hidden="true">
+
+                        <path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z"/>
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2>Daily Hydration</h2>
+
+                    <p class="dashboard-muted">
+                        Today's water intake
+                    </p>
+
+                </div>
+
+            </div>
+
+            <a href="{% url 'edit_water_goal' %}"
+               class="btn btn-outline btn-sm">
+                Edit Daily Goal
+            </a>
+
+        </div>
+
+
+        <div class="hydration-amount">
+
+            {{ total_water }}
+
+            <span>/ {{ water_goal }} ml</span>
+
+        </div>
+
+
+        <progress
+            class="dashboard-progress hydration-progress"
+            value="{{ water_progress }}"
+            max="100"
+            aria-label="Daily hydration progress">
+        </progress>
+
+
+        <div class="progress-details">
+
+            <span>
+                {{ water_percentage }}% of daily goal
+            </span>
+
+            {% if total_water >= water_goal %}
+
+                <span class="text-success">
+                    Daily water goal reached!
+                </span>
+
+            {% else %}
+
+                <span>
+                    {{ remaining_water }} ml remaining
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <h3 class="quick-water-heading">
+            Quick Add Water
+        </h3>
+
+        <div class="quick-water-grid">
+
+            <form method="POST"
+                  action="{% url 'quick_add_water' 100 %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="water-button">
+                    +100 ml
+                </button>
+
+            </form>
+
+            <form method="POST"
+                  action="{% url 'quick_add_water' 250 %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="water-button">
+                    +250 ml
+                </button>
+
+            </form>
+
+            <form method="POST"
+                  action="{% url 'quick_add_water' 500 %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="water-button">
+                    +500 ml
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <div class="panel-actions">
+
+            <a href="{% url 'add_water' %}"
+               class="btn btn-primary">
+                + Log Custom Amount
+            </a>
+
+            <a href="{% url 'water_list' %}"
+               class="btn btn-outline">
+                View Water History
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- WEIGHT AND FITNESS GOALS -->
+
+    <div class="dashboard-two-column">
+
+        <!-- WEIGHT PROGRESS -->
+
+        <section class="card dashboard-panel">
+
+            <div class="panel-heading">
+
+                <div class="panel-title">
+
+                    <div class="dashboard-icon icon-purple">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+
+                            <rect x="3" y="3"
+                                  width="18" height="18"
+                                  rx="4"/>
+
+                            <path d="M8 10a4 4 0 0 1 8 0M12 10l2-3"/>
+
+                        </svg>
+
+                    </div>
+
+                    <h2>Weight Progress</h2>
+
+                </div>
+
+            </div>
+
+
+            {% if latest_weight %}
+
+                <div class="weight-summary">
+
+                    <div>
+
+                        <p>Starting Weight</p>
+
+                        <h3>
+                            {{ first_weight.weight|floatformat:2 }}
+                            <small>kg</small>
+                        </h3>
+
+                    </div>
+
+                    <div>
+
+                        <p>Latest Weight</p>
+
+                        <h3>
+                            {{ latest_weight.weight|floatformat:2 }}
+                            <small>kg</small>
+                        </h3>
+
+                    </div>
+
+                    <div>
+
+                        <p>Overall Change</p>
+
+                        <h3>
+
+                            {% if weight_change > 0 %}
+                                +
+                            {% endif %}
+
+                            {{ weight_change|floatformat:2 }}
+                            <small>kg</small>
+
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <p class="dashboard-muted">
+
+                    {{ total_weight_records }}
+                    weight record{{ total_weight_records|pluralize }}
+
+                    &middot;
+
+                    Last recorded:
+                    {{ latest_weight.date|date:"d M Y" }}
+
+                </p>
+
+            {% else %}
+
+                <div class="dashboard-empty">
+
+                    <h3>No weight records yet</h3>
+
+                    <p>
+                        Log your first measurement
+                        to begin tracking your progress.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="panel-actions">
+
+                <a href="{% url 'add_weight' %}"
+                   class="btn btn-primary">
+                    + Log Weight
+                </a>
+
+                <a href="{% url 'weight_list' %}"
+                   class="btn btn-outline">
+                    View History
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- FITNESS GOALS -->
+
+        <section class="card dashboard-panel">
+
+            <div class="panel-heading">
+
+                <div class="panel-title">
+
+                    <div class="dashboard-icon icon-green">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             aria-hidden="true">
+
+                            <circle cx="12" cy="12" r="9"/>
+                            <circle cx="12" cy="12" r="5"/>
+                            <circle cx="12" cy="12" r="1"/>
+
+                        </svg>
+
+                    </div>
+
+                    <h2>Fitness Goals</h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="goal-overview">
+
+                <div class="goal-ring"
+                     style="--goal-progress: {{ goal_percentage }}%;">
+
+                    <div class="goal-ring-inner">
+
+                        <strong>
+                            {{ goal_percentage }}%
+                        </strong>
+
+                        <small>Completed</small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="goal-breakdown">
+
+                    <div>
+
+                        <span class="goal-dot completed-dot"></span>
+
+                        <span>Completed</span>
+
+                        <strong>
+                            {{ completed_goals }}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span class="goal-dot pending-dot"></span>
+
+                        <span>Pending</span>
+
+                        <strong>
+                            {{ pending_goals }}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span class="goal-dot overdue-dot"></span>
+
+                        <span>Overdue</span>
+
+                        <strong>
+                            {{ overdue_goals }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <p class="dashboard-muted">
+
+                {{ completed_goals }} of
+                {{ total_goals }} goals completed.
+
+            </p>
+
+
+            {% if total_goals == 0 %}
+
+                <p class="dashboard-muted">
+                    Create your first personal fitness goal.
+                </p>
+
+            {% endif %}
+
+
+            <div class="panel-actions">
+
+                <a href="{% url 'add_goal' %}"
+                   class="btn btn-primary">
+                    + Add Goal
+                </a>
+
+                <a href="{% url 'goal_list' %}"
+                   class="btn btn-outline">
+                    Manage Goals
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- ANALYTICS SECTION -->
+
+    
+<section class="analytics-section">
+
+    <div class="analytics-heading">
+
+        <p class="dashboard-eyebrow">
+            YOUR FITNESS JOURNEY
+        </p>
+
+        <h2>Progress Analytics</h2>
+
+        <p class="dashboard-muted">
+            Understand your fitness journey through data.
+        </p>
+
+    </div>
+
+<div class="analytics-toolbar">
+
+    <div class="analytics-filters"
+         role="group"
+         aria-label="Analytics time period">
+
+        <button type="button"
+                class="analytics-filter"
+                data-period="1"
+                aria-pressed="false">
+            Daily
+        </button>
+
+        <button type="button"
+                class="analytics-filter active"
+                data-period="7"
+                aria-pressed="true">
+            Weekly
+        </button>
+
+        <button type="button"
+                class="analytics-filter"
+                data-period="30"
+                aria-pressed="false">
+            Monthly
+        </button>
+
+    </div>
+
+    <p id="analyticsPeriod"
+       class="analytics-period"
+       aria-live="polite">
+
+        Showing the last 7 days
+
+    </p>
+
+</div>
+
+
+    <div class="analytics-grid">
+
+        <!-- WORKOUT CHART -->
+
+        <article class="card analytics-card">
+
+            <div class="panel-title">
+
+                <div class="dashboard-icon icon-green">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         aria-hidden="true">
+
+                        <path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>
+
+                    </svg>
+
+                </div>
+
+                <h3>Workout Activity</h3>
+
+            </div>
+
+            <p class="dashboard-muted">
+                Daily workout duration in minutes.
+            </p>
+
+            <div class="chart-container">
+
+                <canvas id="workoutChart"
+                        role="img"
+                        aria-label="Daily recorded workout duration chart">
+                </canvas>
+
+            </div>
+
+        </article>
+
+
+        <!-- WATER CHART -->
+
+        <article class="card analytics-card">
+
+            <div class="panel-title">
+
+                <div class="dashboard-icon icon-blue">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         aria-hidden="true">
+
+                        <path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z"/>
+
+                    </svg>
+
+                </div>
+
+                <h3>Hydration Progress</h3>
+
+            </div>
+
+            <p class="dashboard-muted">
+                Daily water intake and current water goal.
+            </p>
+
+            <div class="chart-container">
+
+                <canvas id="waterChart"
+                        role="img"
+                        aria-label="Daily recorded water intake chart">
+                </canvas>
+
+            </div>
+
+        </article>
+
+
+        <!-- WEIGHT CHART -->
+
+        <article class="card analytics-card">
+
+            <div class="panel-title">
+
+                <div class="dashboard-icon icon-purple">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         aria-hidden="true">
+
+                        <rect x="3" y="3"
+                              width="18" height="18"
+                              rx="4"/>
+
+                        <path d="M8 10a4 4 0 0 1 8 0M12 10l2-3"/>
+
+                    </svg>
+
+                </div>
+
+                <h3>Weight Trends</h3>
+
+            </div>
+
+            <p class="dashboard-muted">
+                Recorded body weight measurements in kg.
+            </p>
+
+            <div class="chart-container">
+
+                <canvas id="weightChart"
+                        role="img"
+                        aria-label="Recorded body weight chart">
+                </canvas>
+
+            </div>
+
+        </article>
+
+    </div>
+
+    <p id="analyticsMessage"
+       class="dashboard-muted"
+       role="status"
+       hidden>
+    </p>
+
+</section>
+
+
+
+    <p class="dashboard-disclaimer">
+
+        Fitness statistics are based on your recorded data.
+        Calorie calculations are estimates.
+
+    </p>
+
+</div>
+
+{% endblock %}
+
+
+
+
+{% block extra_js %}
+
+    {{ analytics_data|json_script:"fitness-analytics-data" }}
+
+    <script src="{% static 'tracker/js/chart.umd.min.js' %}"></script>
+
+    <script src="{% static 'tracker/js/charts.js' %}"></script>
+
+{% endblock %}
+

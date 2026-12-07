@@ -1,0 +1,127 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}
+            FitPulse | Track. Improve. Repeat.
+        {% endblock %}
+    </title>
+
+    <link rel="icon"
+          type="image/png"
+          href="{% static 'tracker/images/fitpulse-logo.png' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'tracker/css/style.css' %}">
+
+    {% block extra_head %}
+    {% endblock %}
+
+</head>
+
+<body>
+
+    <header class="site-header">
+
+        <nav class="navbar">
+
+            <a href="{% url 'home' %}" class="logo">
+
+                <img
+                    src="{% static 'tracker/images/fitpulse-logo.png' %}"
+                    alt=""
+                    class="nav-logo">
+
+                <span class="brand-name">
+                    Fit<span>Pulse</span>
+                </span>
+
+            </a>
+
+            <div class="nav-links">
+
+                {% if user.is_authenticated %}
+
+                    <a href="{% url 'dashboard' %}">
+                        Dashboard
+                    </a>
+
+                    <a href="{% url 'workout_list' %}">
+                        Workouts
+                    </a>
+
+                    <a href="{% url 'water_list' %}">
+                        Water
+                    </a>
+
+                    <a href="{% url 'weight_list' %}">
+                        Weight
+                    </a>
+
+                    <a href="{% url 'goal_list' %}">
+                        Goals
+                    <a href="{% url 'goal_list' %}">Goals</a>
+
+<a href="{% url 'about' %}">About</a>
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'logout' %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit">
+                            Logout
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'home' %}">
+                        Home
+                    </a>
+
+                    <a href="{% url 'about' %}">
+                        About
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <main class="main-content">
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer class="site-footer">
+
+        <p>FitPulse — Track. Improve. Repeat.</p>
+
+        <p>Developed by S Smruthi</p>
+
+    </footer>
+
+    {% block extra_js %}
+    {% endblock %}
+
+</body>
+
+</html>

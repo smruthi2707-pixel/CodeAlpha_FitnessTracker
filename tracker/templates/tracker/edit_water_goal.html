@@ -1,0 +1,70 @@
+
+{% extends 'tracker/base.html' %}
+
+{% block title %}
+    Daily Water Goal | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="form-card tracking-form">
+
+    <div class="tracking-form-icon water-icon">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             aria-hidden="true">
+
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="5"/>
+            <circle cx="12" cy="12" r="1"/>
+
+        </svg>
+
+    </div>
+
+    <h1>Set Your Daily Water Goal</h1>
+
+    <p class="auth-subtitle">
+        Personalize your hydration target.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="tracking-note water-note">
+
+            <strong>Your goal, your journey.</strong>
+
+            <p>
+                Set a daily water target that suits
+                your individual needs and lifestyle.
+            </p>
+
+            <p>
+                Your dashboard will automatically calculate
+                your hydration progress using this target.
+            </p>
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary btn-block">
+            Save Goal
+        </button>
+
+    </form>
+
+    <a href="{% url 'dashboard' %}"
+       class="back-home">
+        &larr; Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

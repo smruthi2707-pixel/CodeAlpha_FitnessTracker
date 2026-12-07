@@ -1,0 +1,134 @@
+
+{% extends 'tracker/base.html' %}
+
+{% block title %}
+    Water History | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="container tracking-page">
+
+    <div class="tracking-page-header">
+
+        <div>
+
+            <p class="dashboard-eyebrow">
+                HYDRATION TRACKER
+            </p>
+
+            <h1>Your Water Intake History</h1>
+
+            <p>Build consistent hydration habits.</p>
+
+        </div>
+
+        <a href="{% url 'add_water' %}"
+           class="btn btn-primary">
+            + Log Water Intake
+        </a>
+
+    </div>
+
+    {% if water_entries %}
+
+        <div class="table-wrapper tracking-table water-table">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Water Intake</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for entry in water_entries %}
+
+                        <tr>
+
+                            <td>
+                                {{ entry.date|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                <span class="water-tag">
+                                    {{ entry.amount }} ml
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <div class="table-actions">
+
+                                    <a href="{% url 'edit_water' entry.pk %}"
+                                       class="action-edit">
+                                        Edit
+                                    </a>
+
+                                    <a href="{% url 'delete_water' entry.pk %}"
+                                       class="action-delete">
+                                        Delete
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="tracking-caption">
+            Each entry represents an individual water intake record.
+            View today's combined total on your dashboard.
+        </p>
+
+    {% else %}
+
+        <div class="card tracking-empty">
+
+            <div class="tracking-empty-icon water-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     aria-hidden="true">
+
+                    <path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z"/>
+
+                </svg>
+
+            </div>
+
+            <h2>No water intake recorded yet</h2>
+
+            <p>Start tracking your daily hydration.</p>
+
+            <a href="{% url 'add_water' %}"
+               class="btn btn-primary">
+                Log Your First Water Intake
+            </a>
+
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}"
+       class="back-home">
+        &larr; Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

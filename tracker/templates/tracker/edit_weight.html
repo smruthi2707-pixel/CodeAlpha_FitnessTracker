@@ -1,0 +1,65 @@
+
+{% extends 'tracker/base.html' %}
+
+{% block title %}
+    Edit Weight | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="form-card tracking-form">
+
+    <div class="tracking-form-icon weight-icon">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M12 20h9"/>
+            <path d="M16 4l4 4L8 20H4v-4z"/>
+
+        </svg>
+
+    </div>
+
+    <h1>Edit Weight Record</h1>
+
+    <p class="auth-subtitle">
+        Update your recorded measurement.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="tracking-note weight-note">
+
+            Your weight statistics will reflect
+            the updated measurement.
+
+            Previously saved workout calorie estimates
+            will not automatically change.
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary btn-block">
+            Save Changes
+        </button>
+
+    </form>
+
+    <a href="{% url 'weight_list' %}"
+       class="back-home">
+        &larr; Cancel and Return to History
+    </a>
+
+</div>
+
+{% endblock %}

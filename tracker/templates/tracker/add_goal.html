@@ -1,0 +1,62 @@
+
+{% extends 'tracker/base.html' %}
+
+{% block title %}
+    Add Goal | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="form-card tracking-form">
+
+    <div class="tracking-form-icon goal-icon">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             aria-hidden="true">
+
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="5"/>
+            <circle cx="12" cy="12" r="1"/>
+
+        </svg>
+
+    </div>
+
+    <h1>Set a New Fitness Goal</h1>
+
+    <p class="auth-subtitle">
+        Small steps. Meaningful progress.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="tracking-note goal-note">
+
+            Set a realistic and meaningful goal.
+            Choose a target date and work towards
+            it at your own pace.
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary btn-block">
+            Create Goal
+        </button>
+
+    </form>
+
+    <a href="{% url 'dashboard' %}"
+       class="back-home">
+        &larr; Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

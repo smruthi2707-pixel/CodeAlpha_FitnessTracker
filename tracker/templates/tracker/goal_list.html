@@ -1,0 +1,221 @@
+
+{% extends 'tracker/base.html' %}
+
+{% block title %}
+    Fitness Goals | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="container tracking-page">
+
+    <div class="tracking-page-header">
+
+        <div>
+
+            <p class="dashboard-eyebrow">
+                PERSONAL MILESTONES
+            </p>
+
+            <h1>Your Fitness Goals</h1>
+
+            <p>Small steps. Meaningful progress.</p>
+
+        </div>
+
+        <a href="{% url 'add_goal' %}"
+           class="btn btn-primary">
+            + Add New Goal
+        </a>
+
+    </div>
+
+    {% if goals %}
+
+        <div class="goal-status-legend">
+
+            <span class="goal-status status-completed">
+                Completed
+            </span>
+
+            <span class="goal-status status-pending">
+                Pending
+            </span>
+
+            <span class="goal-status status-overdue">
+                Overdue
+            </span>
+
+        </div>
+
+        <div class="fitness-goal-grid">
+
+            {% for goal in goals %}
+
+                <article class="fitness-goal-card
+                    {% if goal.is_completed %}
+                        goal-completed
+                    {% elif goal.target_date < today %}
+                        goal-overdue
+                    {% else %}
+                        goal-pending
+                    {% endif %}">
+
+                    <div class="fitness-goal-header">
+
+                        <div class="fitness-goal-icon">
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 aria-hidden="true">
+
+                                <circle cx="12" cy="12" r="9"/>
+                                <circle cx="12" cy="12" r="5"/>
+                                <circle cx="12" cy="12" r="1"/>
+
+                            </svg>
+
+                        </div>
+
+                        {% if goal.is_completed %}
+
+                            <span class="goal-status status-completed">
+                                Completed
+                            </span>
+
+                        {% elif goal.target_date < today %}
+
+                            <span class="goal-status status-overdue">
+                                Overdue
+                            </span>
+
+                        {% else %}
+
+                            <span class="goal-status status-pending">
+                                Pending
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <h2>{{ goal.title }}</h2>
+
+                    <p class="fitness-goal-description">
+                        {{ goal.description|default:"No description added." }}
+                    </p>
+
+                    <div class="fitness-goal-date">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+
+                            <rect x="3" y="5"
+                                  width="18" height="16"
+                                  rx="2"/>
+
+                            <path d="M16 3v4M8 3v4M3 10h18"/>
+
+                        </svg>
+
+                        Target: {{ goal.target_date|date:"d M Y" }}
+
+                    </div>
+
+                    <div class="fitness-goal-actions">
+
+                        <form method="POST"
+                              action="{% url 'toggle_goal' goal.pk %}">
+
+                            {% csrf_token %}
+
+                            {% if goal.is_completed %}
+
+                                <button type="submit"
+                                        class="goal-toggle toggle-incomplete">
+                                    Mark Incomplete
+                                </button>
+
+                            {% else %}
+
+                                <button type="submit"
+                                        class="goal-toggle toggle-complete">
+                                    Mark Complete
+                                </button>
+
+                            {% endif %}
+
+                        </form>
+
+                        <div class="table-actions">
+
+                            <a href="{% url 'edit_goal' goal.pk %}"
+                               class="action-edit">
+                                Edit
+                            </a>
+
+                            <a href="{% url 'delete_goal' goal.pk %}"
+                               class="action-delete">
+                                Delete
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card tracking-empty">
+
+            <div class="tracking-empty-icon goal-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     aria-hidden="true">
+
+                    <circle cx="12" cy="12" r="9"/>
+                    <circle cx="12" cy="12" r="5"/>
+                    <circle cx="12" cy="12" r="1"/>
+
+                </svg>
+
+            </div>
+
+            <h2>No fitness goals yet</h2>
+
+            <p>
+                Give your fitness journey a direction
+                by setting your first personal goal.
+            </p>
+
+            <a href="{% url 'add_goal' %}"
+               class="btn btn-primary">
+                Create Your First Goal
+            </a>
+
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}"
+       class="back-home">
+        &larr; Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

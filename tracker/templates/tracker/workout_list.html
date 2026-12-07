@@ -1,0 +1,148 @@
+
+{% extends 'tracker/base.html' %}
+
+{% block title %}
+    Workout History | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="container tracking-page">
+
+    <div class="tracking-page-header">
+
+        <div>
+            <p class="dashboard-eyebrow">ACTIVITY TRACKER</p>
+
+            <h1>Your Workout History</h1>
+
+            <p>Every workout is a step towards progress.</p>
+        </div>
+
+        <a href="{% url 'add_workout' %}"
+           class="btn btn-primary">
+            + Log Workout
+        </a>
+
+    </div>
+
+    {% if workouts %}
+
+        <div class="table-wrapper tracking-table">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Workout Type</th>
+                        <th>Duration</th>
+                        <th>Estimated Calories</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for workout in workouts %}
+
+                        <tr>
+
+                            <td>
+                                {{ workout.date|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                <span class="activity-tag">
+                                    {{ workout.get_workout_type_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ workout.duration }} min
+                            </td>
+
+                            <td>
+                                {% if workout.calories_burned is None %}
+                                    N/A
+                                {% else %}
+                                    {{ workout.calories_burned|floatformat:2 }} kcal
+                                {% endif %}
+                            </td>
+
+                            <td class="record-notes">
+                                {{ workout.notes|default:"-" }}
+                            </td>
+
+                            <td>
+
+                                <div class="table-actions">
+
+                                    <a href="{% url 'edit_workout' workout.pk %}"
+                                       class="action-edit">
+                                        Edit
+                                    </a>
+
+                                    <a href="{% url 'delete_workout' workout.pk %}"
+                                       class="action-delete">
+                                        Delete
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="tracking-caption">
+            Calorie values are estimates based on available
+            weight records and workout information.
+        </p>
+
+    {% else %}
+
+        <div class="card tracking-empty">
+
+            <div class="tracking-empty-icon">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>
+
+                </svg>
+            </div>
+
+            <h2>No workouts recorded yet</h2>
+
+            <p>Start your fitness journey by logging your first workout.</p>
+
+            <a href="{% url 'add_workout' %}"
+               class="btn btn-primary">
+                Log Your First Workout
+            </a>
+
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}"
+       class="back-home">
+        &larr; Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,60 @@
+
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block title %}
+    Login | FitPulse
+{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <img
+        src="{% static 'tracker/images/fitpulse-logo.png' %}"
+        alt="FitPulse logo"
+        class="auth-logo">
+
+    <h1>Welcome Back!</h1>
+
+    <p class="auth-subtitle">
+        Continue your fitness journey.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <input type="hidden"
+               name="next"
+               value="{{ next }}">
+
+        <button type="submit"
+                class="btn btn-primary btn-block">
+            Login
+        </button>
+
+    </form>
+
+    <div class="auth-footer">
+
+        <p>
+            Don't have an account?
+
+            <a href="{% url 'register' %}">
+                Register
+            </a>
+        </p>
+
+    </div>
+
+    <a href="{% url 'home' %}"
+       class="back-home">
+        &larr; Back to Home
+    </a>
+
+</div>
+
+{% endblock %}
