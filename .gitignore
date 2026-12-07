@@ -41,3 +41,8 @@ htmlcov/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Additional database backup protection
+*.sqlite3.backup
+*.sqlite3-wal
+*.sqlite3-shm
